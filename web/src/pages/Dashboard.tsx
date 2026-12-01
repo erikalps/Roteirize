@@ -3,6 +3,9 @@ import type { SubmitEvent } from "react";
 import axios from "axios";
 import { useAuth } from "../features/auth/AuthContext";
 import api from "../services/api";
+import "./Dashboard.css";
+import { formatDate } from "../utils/format";
+
 import {
     isValidDateRange,
     TRIP_TITLE_MIN_LENGTH,
@@ -138,64 +141,75 @@ function Dashboard() {
 
 
     return (
-        <>
-            <h1>Bem vindo {user?.name}!! </h1>
-            <button onClick={logout} >Sair</button>
+        <div className="dashboard">
+            <header className="dashboard-header">
+                <div>
+                    <span className="dashboard-brand">roteirize</span>
+                    <h1>Olá, {user?.name}</h1>
+                </div>
+                <button className="logout-button" onClick={logout}>Sair</button>
+            </header>
 
-            <div className="trip-list">
+            <section className="trip-list">
+                <h2>Minhas viagens</h2>
+
                 {loading ? (
-                    <p>Carregando viagens...</p>
+                    <p className="trip-list-status">Carregando viagens...</p>
                 ) : generalError ? (
                     <p className="general-error">{generalError}</p>
                 ) : trips.length === 0 ? (
-                    <p>Você ainda não tem viagens. Crie a primeira!</p>
+                    <p className="empty-state">Você ainda não tem viagens. Crie a primeira!</p>
                 ) : (
-                    <ul>
+                    <ul className="trip-cards">
                         {trips.map(trip => (
-                            <li key={trip.id}>
-                                <strong>{trip.title}</strong> - {trip.destination} ({trip.startDate} a {trip.endDate})
+                            <li key={trip.id} className="trip-card">
+                                <strong className="trip-title">{trip.title}</strong>
+                                <span className="trip-destination">{trip.destination}</span>
+                               <span className="trip-dates">{formatDate(trip.startDate)} → {formatDate(trip.endDate)}</span>
                             </li>
                         ))}
                     </ul>
                 )}
-            </div>
+            </section>
 
-            <div className="trip-form">
+            <section className="trip-form">
                 <form onSubmit={handleSubmit}>
                     <h2>Qual sua próxima viagem?</h2>
 
                     {submitError && <p className="general-error">{submitError}</p>}
 
-                    <div className="input-container">
-                        <label htmlFor="title">Qual o título da sua viagem?</label>
-                        <input type="text" id="title" value={title} onChange={e => setTitle(e.target.value)} />
-                        {errors.title && <p className="field-error">{errors.title}</p>}
+                    <div className="trip-form-grid">
+                        <div className="input-container">
+                            <label htmlFor="title">Título</label>
+                            <input type="text" id="title" value={title} onChange={e => setTitle(e.target.value)} />
+                            {errors.title && <p className="field-error">{errors.title}</p>}
+                        </div>
+
+                        <div className="input-container">
+                            <label htmlFor="destination">Destino</label>
+                            <input type="text" id="destination" value={destination} onChange={e => setDestination(e.target.value)} />
+                            {errors.destination && <p className="field-error">{errors.destination}</p>}
+                        </div>
+
+                        <div className="input-container">
+                            <label htmlFor="startDate">Data de início</label>
+                            <input type="date" id="startDate" value={startDate} onChange={e => setStartDate(e.target.value)} />
+                            {errors.startDate && <p className="field-error">{errors.startDate}</p>}
+                        </div>
+
+                        <div className="input-container">
+                            <label htmlFor="endDate">Data de fim</label>
+                            <input type="date" id="endDate" value={endDate} onChange={e => setEndDate(e.target.value)} />
+                            {errors.endDate && <p className="field-error">{errors.endDate}</p>}
+                        </div>
                     </div>
 
-                    <div className="input-container">
-                        <label htmlFor="destination">Qual o destino da sua viagem?</label>
-                        <input type="text" id="destination" value={destination} onChange={e => setDestination(e.target.value)} />
-                        {errors.destination && <p className="field-error">{errors.destination}</p>}
-                    </div>
-
-                    <div className="input-container">
-                        <label htmlFor="startDate">Qual a data de início da sua viagem?</label>
-                        <input type="date" id="startDate" value={startDate} onChange={e => setStartDate(e.target.value)} />
-                        {errors.startDate && <p className="field-error">{errors.startDate}</p>}
-                    </div>
-
-                    <div className="input-container">
-                        <label htmlFor="endDate">Qual a data de fim da sua viagem?</label>
-                        <input type="date" id="endDate" value={endDate} onChange={e => setEndDate(e.target.value)} />
-                        {errors.endDate && <p className="field-error">{errors.endDate}</p>}
-                    </div>
-
-                    <button type="submit" disabled={submitting}>
+                    <button type="submit" className="submit-button" disabled={submitting}>
                         {submitting ? 'Criando...' : 'Criar viagem'}
                     </button>
                 </form>
-            </div>
-        </>
+            </section>
+        </div>
     )
 }
 

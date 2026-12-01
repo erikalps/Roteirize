@@ -1,0 +1,160 @@
+body:has(.dashboard) {
+  align-items: flex-start;
+}
+
+.dashboard {
+  width: min(90vw, 860px);
+  margin: 48px 0;
+}
+
+/* Cabeçalho */
+.dashboard-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  padding-bottom: 20px;
+  margin-bottom: 32px;
+  border-bottom: 1px solid var(--text-primary);
+}
+
+.dashboard-brand {
+  display: block;
+  margin-bottom: 6px;
+  font-family: var(--font-mono);
+  font-size: 13px;
+  color: var(--text-secondary);
+}
+
+.dashboard-header h1 {
+  font-family: var(--font-heading);
+  font-weight: 700;
+  font-size: 28px;
+}
+
+.logout-button {
+  background: none;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  letter-spacing: 0.5px;
+  color: var(--text-primary);
+  border: 1px solid var(--text-primary);
+  border-radius: 20px;
+  padding: 8px 16px;
+  cursor: pointer;
+  transition: transform 0.5s ease;
+}
+
+.logout-button:hover {
+  transform: scale(1.03);
+}
+
+/* Títulos das seções */
+.trip-list h2,
+.trip-form h2 {
+  font-family: var(--font-heading);
+  font-weight: 700;
+  font-size: 20px;
+  margin-bottom: 16px;
+}
+
+/* Lista */
+.trip-list {
+  margin-bottom: 40px;
+}
+
+.trip-list-status {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  color: var(--text-secondary);
+}
+
+.empty-state {
+  padding: 32px;
+  border: 1px dashed var(--text-secondary);
+  border-radius: 12px;
+  text-align: center;
+  color: var(--text-secondary);
+}
+
+.trip-cards {
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 16px;
+}
+
+.trip-card {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 18px 20px;
+  background: #fff;
+  border: 1px solid var(--text-primary);
+  border-left: 6px solid var(--accent-pink);
+  border-radius: 12px;
+}
+
+.trip-card:nth-child(3n + 2) {
+  border-left-color: var(--accent-blue);
+}
+
+.trip-card:nth-child(3n) {
+  border-left-color: var(--accent-yellow);
+}
+
+.trip-title {
+  font-family: var(--font-heading);
+  font-size: 17px;
+}
+
+.trip-destination {
+  font-size: 14px;
+  color: var(--text-secondary);
+}
+
+.trip-dates {
+  width: fit-content;
+  margin-top: 6px;
+  padding: 4px 10px;
+  border: 1px solid var(--text-primary);
+  border-radius: 20px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+}
+
+/* Formulário */
+.trip-form {
+  padding: 32px;
+  background: var(--accent-pink);
+  border: 1px solid var(--text-primary);
+  border-radius: 16px;
+}
+
+.trip-form h2 {
+  color: #5C2436;
+}
+
+.trip-form-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  column-gap: 16px;
+}
+
+.trip-form label {
+  color: #5C2436;
+}
+
+/* Celular */
+@media (max-width: 700px) {
+  .dashboard {
+    margin: 24px 0;
+  }
+
+  .trip-form {
+    padding: 24px 20px;
+  }
+
+  .trip-form-grid {
+    grid-template-columns: 1fr;
+  }
+}
