@@ -5,48 +5,30 @@ import { useAuth } from "../features/auth/AuthContext";
 import api from "../services/api";
 import "./Dashboard.css";
 import { formatDate } from "../utils/format";
-
-import {
-    isValidDateRange,
-    TRIP_TITLE_MIN_LENGTH,
-    TRIP_TITLE_MAX_LENGTH,
-    TRIP_DESTINATION_MIN_LENGTH,
-    TRIP_DESTINATION_MAX_LENGTH,
-} from "../utils/validation";
-
-
-interface Trip {
-    id: string,
-    title: string,
-    destination: string,
-    startDate: string,
-    endDate: string
-}
+import type { Trip } from "../types/trip";
+import { Link } from "react-router";
+import { validateTrip, hasErrors, emptyTripErrors } from "../utils/validation";
 
 
 function Dashboard() {
     const { user, logout } = useAuth();
-    const [trips, setTrips] = useState<Trip[]>([]);
+    const [trip, setTrip] = useState<Trip[]>([]);
     const [loading, setLoading] = useState(true)
     const [generalError, setGeneralError] = useState('')
     const [title, setTitle] = useState('')
     const [destination, setDestination] = useState('')
     const [startDate, setStartDate] = useState('')
     const [endDate, setEndDate] = useState('')
-    const [errors, setErrors] = useState({
-        title: '',
-        destination: '',
-        startDate: '',
-        endDate: '',
-    })
+    const [errors, setErrors] = useState(emptyTripErrors)
     const [submitting, setSubmitting] = useState(false)
     const [submitError, setSubmitError] = useState('')
+    
 
     useEffect(() => {
         async function loadTrips() {
             try {
                 const response = await api.get('/trips')
-                setTrips(response.data)
+                setTrip(response.data)
             } catch {
                 setGeneralError('Não foi possível carregar suas viagens')
             } finally {
@@ -59,42 +41,9 @@ function Dashboard() {
 
 
     function validate() {
-        const newErrors = { title: '', destination: '', startDate: '', endDate: '' }
-        let valid = true
-
-        if (title.length < TRIP_TITLE_MIN_LENGTH) {
-            newErrors.title = 'Título é obrigatório'
-            valid = false
-        } else if (title.length > TRIP_TITLE_MAX_LENGTH) {
-            newErrors.title = `Título deve ter no máximo ${TRIP_TITLE_MAX_LENGTH} caracteres`
-            valid = false
-        }
-
-        if (destination.length < TRIP_DESTINATION_MIN_LENGTH) {
-            newErrors.destination = 'Destino é obrigatório'
-            valid = false
-        } else if (destination.length > TRIP_DESTINATION_MAX_LENGTH) {
-            newErrors.destination = `Destino deve ter no máximo ${TRIP_DESTINATION_MAX_LENGTH} caracteres`
-            valid = false
-        }
-
-        if (!startDate) {
-            newErrors.startDate = 'Data de início é obrigatória'
-            valid = false
-        }
-
-        if (!endDate) {
-            newErrors.endDate = 'Data de fim é obrigatória'
-            valid = false
-        }
-
-        if (startDate && endDate && !isValidDateRange(startDate, endDate)) {
-            newErrors.endDate = 'Data de fim não pode ser anterior à data de início'
-            valid = false
-        }
-
+        const newErrors = validateTrip({ title, destination, startDate, endDate })
         setErrors(newErrors)
-        return valid
+        return !hasErrors(newErrors)
     }
 
 
@@ -113,7 +62,7 @@ function Dashboard() {
                 end_date: endDate,
             })
 
-            setTrips(prev =>
+            setTrip(prev =>
                 [...prev, response.data].sort((a, b) => a.startDate.localeCompare(b.startDate))
             )
 
@@ -157,18 +106,23 @@ function Dashboard() {
                     <p className="trip-list-status">Carregando viagens...</p>
                 ) : generalError ? (
                     <p className="general-error">{generalError}</p>
-                ) : trips.length === 0 ? (
+                ) : trip.length === 0 ? (
                     <p className="empty-state">Você ainda não tem viagens. Crie a primeira!</p>
                 ) : (
+
+
                     <ul className="trip-cards">
-                        {trips.map(trip => (
+                        {trip.map(trip => (
                             <li key={trip.id} className="trip-card">
-                                <strong className="trip-title">{trip.title}</strong>
-                                <span className="trip-destination">{trip.destination}</span>
-                               <span className="trip-dates">{formatDate(trip.startDate)} → {formatDate(trip.endDate)}</span>
+                                <Link to={`/viagens/${trip.id}`}>
+                                    <strong className="trip-title">{trip.title}</strong>
+                                    <span className="trip-destination">{trip.destination}</span>
+                                    <span className="trip-dates">{formatDate(trip.startDate)} → {formatDate(trip.endDate)}</span>
+                                </Link>
                             </li>
                         ))}
                     </ul>
+
                 )}
             </section>
 

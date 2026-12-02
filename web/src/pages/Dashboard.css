@@ -158,3 +158,11 @@ body:has(.dashboard) {
     grid-template-columns: 1fr;
   }
 }
+
+.trip-card a {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  color: inherit;
+  text-decoration: none;
+}
