@@ -1,0 +1,206 @@
+/* Página centralizada, sem caixa */
+.details-container {
+  width: min(90vw, 640px);
+  margin: 48px 0;
+  display: grid;
+  grid-template-columns: 1fr auto auto 1fr;
+  justify-items: center;
+  column-gap: 16px;
+  row-gap: 16px;
+  text-align: center;
+}
+
+/* Tudo ocupa a linha inteira, menos os botões, que ficam lado a lado no centro */
+.details-container > a,
+.details-container > h1,
+.details-container > p,
+.details-container > form {
+  grid-column: 1 / -1;
+}
+
+.details-container > button:first-of-type {
+  grid-column: 2;
+}
+
+.details-container > button:last-of-type {
+  grid-column: 3;
+}
+
+/* Voltar */
+.details-container > a {
+  margin-bottom: 16px;
+  font-family: var(--font-mono);
+  font-size: 15px;
+  color: var(--text-secondary);
+  text-decoration: none;
+}
+
+.details-container > a:hover {
+  color: var(--text-primary);
+}
+
+/* Modo exibição */
+.details-container > h1 {
+  font-family: var(--font-heading);
+  font-weight: 700;
+  font-size: 44px;
+  line-height: 1.1;
+}
+
+.details-container > p:nth-of-type(1) {
+  font-size: 20px;
+  color: var(--text-secondary);
+}
+
+.details-container > p:nth-of-type(2) {
+  padding: 8px 18px;
+  border: 1px solid var(--text-primary);
+  border-radius: 24px;
+  font-family: var(--font-mono);
+  font-size: 15px;
+}
+
+/* Botões */
+.details-container > button,
+.details-container form > button[type="button"],
+.details-container dialog > button {
+  font-family: var(--font-heading);
+  font-size: 16px;
+  font-weight: 500;
+  border-radius: 10px;
+  padding: 12px 32px;
+  cursor: pointer;
+  transition: transform 0.5s ease;
+}
+
+.details-container > button {
+  margin-top: 24px;
+}
+
+/* Editar */
+.details-container > button:first-of-type {
+  background: var(--accent-blue);
+  color: var(--text-primary);
+  border: 1px solid var(--text-primary);
+}
+
+/* Excluir */
+.details-container > button:last-of-type,
+.details-container dialog > button:last-of-type {
+  background: #B0304A;
+  color: #fff;
+  border: 1px solid #B0304A;
+}
+
+/* Cancelar (edição e diálogo) */
+.details-container form > button[type="button"],
+.details-container dialog > button:first-of-type {
+  background: none;
+  color: var(--text-primary);
+  border: 1px solid var(--text-primary);
+}
+
+.details-container button:hover {
+  transform: scale(1.03);
+}
+
+.details-container button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+  transform: none;
+}
+
+.details-container :is(a, button, input):focus-visible {
+  outline: 2px solid var(--link-color);
+  outline-offset: 2px;
+}
+
+/* Modo edição: campos em duas colunas, Cancelar e Salvar lado a lado */
+.details-container > form {
+  width: 100%;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  column-gap: 16px;
+  text-align: left;
+}
+
+.details-container > form > .general-error {
+  grid-column: 1 / -1;
+}
+
+.details-container > form .input-container label {
+  font-size: 15px;
+}
+
+.details-container > form .input-container input {
+  padding: 13px 14px;
+  font-size: 16px;
+}
+
+.details-container > form > button {
+  margin-top: 12px;
+  padding: 14px;
+  font-size: 16px;
+}
+
+/* Diálogo de exclusão */
+.details-container dialog {
+  margin: auto;
+  width: min(90vw, 460px);
+  padding: 32px;
+  text-align: center;
+  background: #fff;
+  color: var(--text-primary);
+  border: none;
+  border-radius: 16px;
+}
+
+.details-container dialog::backdrop {
+  background: rgba(61, 46, 12, 0.45);
+}
+
+.details-container dialog h2 {
+  margin-bottom: 12px;
+  font-family: var(--font-heading);
+  font-weight: 700;
+  font-size: 24px;
+}
+
+.details-container dialog p {
+  margin-bottom: 24px;
+  font-size: 16px;
+  line-height: 1.5;
+}
+
+.details-container dialog > button:last-of-type {
+  margin-left: 12px;
+}
+
+/* Celular */
+@media (max-width: 700px) {
+  .details-container {
+    margin: 24px 0;
+  }
+
+  .details-container > h1 {
+    font-size: 34px;
+  }
+
+  .details-container {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .details-container > button:first-of-type {
+    grid-column: 1;
+    width: 100%;
+  }
+
+  .details-container > button:last-of-type {
+    grid-column: 2;
+    width: 100%;
+  }
+
+  .details-container > form {
+    grid-template-columns: 1fr;
+  }
+}
