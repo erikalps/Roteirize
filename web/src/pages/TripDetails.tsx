@@ -6,6 +6,7 @@ import api from "../services/api";
 import type { Trip } from "../types/trip";
 import { formatDate } from "../utils/format";
 import { validateTrip, hasErrors, emptyTripErrors } from "../utils/validation";
+import './TripDetails.css'
 
 function TripDetails() {
     const [trip, setTrip] = useState<Trip | null>(null);
