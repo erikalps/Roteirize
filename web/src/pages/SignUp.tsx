@@ -2,7 +2,7 @@ import { useState } from 'react'
 import axios from 'axios'
 import api from '../services/api'
 import { Link, useNavigate } from 'react-router'
-import { isValidEmail, isValidPassword, hasPasswordNumber, MIN_PASSWORD_LENGTH } from '../utils/validation'
+import { isValidEmail, hasPasswordNumber, MIN_PASSWORD_LENGTH } from '../utils/validation'
 import { useAuth } from '../features/auth/AuthContext'
 import { Navigate } from 'react-router'
 import './auth.css'
@@ -74,11 +74,7 @@ export default function SignUp() {
     return valid
   }
 
-  const isFormValid =
-    !!name &&
-    isValidEmail(email) &&
-    isValidPassword(password) &&
-    confirmPassword === password
+  const isFormValid = !!name && !!email && !!password && !!confirmPassword
 
   async function handleSubmit() {
     if (!validate()) return
