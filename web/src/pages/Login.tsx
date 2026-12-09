@@ -44,7 +44,7 @@ function Login() {
         return valid
     }
 
-    const isFormValid = isValidEmail(email) && !!password
+   const isFormValid = !!email && !!password
 
 
     async function handleSubmit() {
