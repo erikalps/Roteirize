@@ -61,3 +61,7 @@ jobs:
       - name: Build do front-end
         run: npm run build
         working-directory: web
+
+       - name: Testes do front-end
+        run: npm test
+        working-directory: web
