@@ -36,3 +36,169 @@ Content-Type: application/json
   "name": "Erika",
   "email": "erika@email.com"
 }
+
+# =====================================================================
+# PATCH /users/me — execute os blocos abaixo de cima para baixo
+# =====================================================================
+
+### Preparação: cadastro do segundo usuário (201, ou 409 se já existir)
+POST http://localhost:3001/users
+Content-Type: application/json
+
+{
+  "name": "Bruno",
+  "email": "bruno@email.com",
+  "password": "12345678a"
+}
+
+### Preparação: login da Erika — espera 200 com { token, user }
+# @name login
+POST http://localhost:3001/auth/login
+Content-Type: application/json
+
+{
+  "email": "erika@email.com",
+  "password": "12345678a"
+}
+
+### Atualizar só o nome — espera 200, email inalterado
+PATCH http://localhost:3001/users/me
+Content-Type: application/json
+Authorization: Bearer {{login.response.body.token}}
+
+{
+  "name": "Erika Lopes"
+}
+
+### Atualizar só o email em maiúsculas — espera 200 com "erika2@email.com"
+PATCH http://localhost:3001/users/me
+Content-Type: application/json
+Authorization: Bearer {{login.response.body.token}}
+
+{
+  "email": "ERIKA2@EMAIL.COM"
+}
+
+### Restaurar o email original — espera 200
+PATCH http://localhost:3001/users/me
+Content-Type: application/json
+Authorization: Bearer {{login.response.body.token}}
+
+{
+  "email": "erika@email.com"
+}
+
+### Sem token — espera 401
+PATCH http://localhost:3001/users/me
+Content-Type: application/json
+
+{
+  "name": "Erika"
+}
+
+### Body vazio — espera 400 com "Envie pelo menos um campo para atualizar"
+PATCH http://localhost:3001/users/me
+Content-Type: application/json
+Authorization: Bearer {{login.response.body.token}}
+
+{}
+
+### Nome curto demais — espera 400 com fields.name
+PATCH http://localhost:3001/users/me
+Content-Type: application/json
+Authorization: Bearer {{login.response.body.token}}
+
+{
+  "name": "E"
+}
+
+### Só senha no body — espera 400 (password é descartado pelo schema)
+PATCH http://localhost:3001/users/me
+Content-Type: application/json
+Authorization: Bearer {{login.response.body.token}}
+
+{
+  "password": "novaSenha123"
+}
+
+### Email que pertence ao Bruno — espera 409
+PATCH http://localhost:3001/users/me
+Content-Type: application/json
+Authorization: Bearer {{login.response.body.token}}
+
+{
+  "email": "bruno@email.com"
+}
+
+
+# =====================================================================
+# PATCH /users/me/password — execute os blocos abaixo de cima para baixo
+# =====================================================================
+
+### Trocar a senha — espera 204 sem body
+PATCH http://localhost:3001/users/me/password
+Content-Type: application/json
+Authorization: Bearer {{login.response.body.token}}
+
+{
+  "current_password": "12345678a",
+  "new_password": "novaSenha123"
+}
+
+### Login com a senha nova — espera 200
+POST http://localhost:3001/auth/login
+Content-Type: application/json
+
+{
+  "email": "erika@email.com",
+  "password": "novaSenha123"
+}
+
+### Restaurar a senha original — espera 204
+PATCH http://localhost:3001/users/me/password
+Content-Type: application/json
+Authorization: Bearer {{login.response.body.token}}
+
+{
+  "current_password": "novaSenha123",
+  "new_password": "12345678a"
+}
+
+### Senha atual errada — espera 400 com fields.current_password
+PATCH http://localhost:3001/users/me/password
+Content-Type: application/json
+Authorization: Bearer {{login.response.body.token}}
+
+{
+  "current_password": "senhaErrada1",
+  "new_password": "novaSenha123"
+}
+
+### Nova senha fraca — espera 400 com fields.new_password
+PATCH http://localhost:3001/users/me/password
+Content-Type: application/json
+Authorization: Bearer {{login.response.body.token}}
+
+{
+  "current_password": "12345678a",
+  "new_password": "curta"
+}
+
+### Nova senha igual à atual — espera 400 com fields.new_password
+PATCH http://localhost:3001/users/me/password
+Content-Type: application/json
+Authorization: Bearer {{login.response.body.token}}
+
+{
+  "current_password": "12345678a",
+  "new_password": "12345678a"
+}
+
+### Sem token — espera 401
+PATCH http://localhost:3001/users/me/password
+Content-Type: application/json
+
+{
+  "current_password": "12345678a",
+  "new_password": "novaSenha123"
+}
