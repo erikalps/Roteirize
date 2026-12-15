@@ -7,6 +7,7 @@ import authRouter from './routes/auth';
 import { env } from './config/env';
 import tripsRouter from './routes/trips';
 
+
 const app = express();
 
 app.use(

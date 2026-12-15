@@ -96,6 +96,7 @@ function Dashboard() {
                     <span className="dashboard-brand">roteirize</span>
                     <h1>Olá, {user?.name}</h1>
                 </div>
+                <Link to="/perfil">Meu perfil</Link>
                 <button className="logout-button" onClick={logout}>Sair</button>
             </header>
 

@@ -16,6 +16,7 @@ interface AuthContextType {
     loading: boolean;
     login: (token: string, user: User) => void;
     logout: () => void;
+    updateUser: (user: User) => void;
 }
 
 
@@ -28,7 +29,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     useEffect(() => {
         async function checkout() {
             const token = localStorage.getItem('roteirize_token')
-           
+
 
             if (!token) {
                 setLoading(false);
@@ -61,18 +62,21 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         setUser(null);
         navigate('/login');
     }
+    function updateUser(updatedUser: User) {
+        setUser(updatedUser);
+    }
 
     return (
-        <AuthContext.Provider value={{ user, loading, login, logout }}>
+        <AuthContext.Provider value={{ user, loading, login, logout, updateUser }}>
             {children}
         </AuthContext.Provider>
     )
 }
-    // eslint-disable-next-line react-refresh/only-export-components
-    export function useAuth() {
-        const context = useContext(AuthContext);
-        if (!context) {
-            throw new Error('useAuth precisa ser usado dentro de um AuthProvider');
-        }
-        return context;
+// eslint-disable-next-line react-refresh/only-export-components
+export function useAuth() {
+    const context = useContext(AuthContext);
+    if (!context) {
+        throw new Error('useAuth precisa ser usado dentro de um AuthProvider');
     }
+    return context;
+}

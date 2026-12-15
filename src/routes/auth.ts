@@ -14,7 +14,7 @@ router.post('/login', validate(loginSchema), async (req, res) => {
 
   try {
     const result = await db.query(
-      'SELECT id, name, email, password_hash FROM users WHERE email = $1',
+      'SELECT id, name, email, password_hash, created_at FROM users WHERE email = $1',
       [email]
     );
 
@@ -41,6 +41,7 @@ router.post('/login', validate(loginSchema), async (req, res) => {
         id: user.id,
         name: user.name,
         email: user.email,
+        createdAt: user.created_at,
       },
     });
   } catch (err) {

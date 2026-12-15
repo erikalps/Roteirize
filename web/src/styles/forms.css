@@ -33,6 +33,10 @@
   font-family: var(--font-heading);
   cursor: pointer;
   transition: transform 0.50s ease;
+  display: block;
+  box-sizing: border-box;
+  text-align: center;
+  text-decoration: none;
 }
 
 .submit-button:hover {
