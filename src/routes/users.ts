@@ -5,12 +5,13 @@ import { validate } from '../middlewares/validate';
 import { createUserSchema, updateUserSchema,  updatePasswordSchema} from '../schemas/userSchema';
 import { isUniqueViolation } from '../utils/db-errors';
 import { authenticate } from '../middlewares/authenticate';
+import { signupLimiter } from '../middlewares/rateLimit';
 
 const router = Router();
 
 router.post(
   '/',
-  validate(createUserSchema),
+  validate(createUserSchema), signupLimiter,
   async (req: Request, res: Response) => {
     const { name, email, password } = req.body;
 
