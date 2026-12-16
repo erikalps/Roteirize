@@ -6,15 +6,21 @@ import usersRouter from './routes/users';
 import authRouter from './routes/auth';
 import { env } from './config/env';
 import tripsRouter from './routes/trips';
+import helmet from 'helmet';
 
 
 const app = express();
+
+
+app.use(helmet());
 
 app.use(
   cors({
     origin: env.CORS_ORIGIN,
   })
 );
+
+
 
 app.use(express.json());
 app.use('/users', usersRouter);
