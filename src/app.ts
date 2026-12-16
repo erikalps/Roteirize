@@ -38,4 +38,13 @@ app.get('/health', async (_req, res) => {
   }
 });
 
+
+// TEMPORÁRIO (#80): só para descobrir o valor do TRUST_PROXY no Render. Remover depois.
+app.get('/ip', (req, res) => {
+  res.json({
+    ip: req.ip,
+    forwardedFor: req.headers['x-forwarded-for'],
+  });
+});
+
 export default app;

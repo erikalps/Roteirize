@@ -1,4 +1,4 @@
-import rateLimit, { ipKeyGenerator } from 'express-rate-limit';
+import { rateLimit, ipKeyGenerator } from 'express-rate-limit';
 const isTest = process.env.NODE_ENV === 'test';
 
 export const signupLimiter = rateLimit({
