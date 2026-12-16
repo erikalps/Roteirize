@@ -1,8 +1,9 @@
 import rateLimit, { ipKeyGenerator } from 'express-rate-limit';
+const isTest = process.env.NODE_ENV === 'test';
 
 export const signupLimiter = rateLimit({
   windowMs: 60 * 60 * 1000,
-  limit: 5,
+  limit: isTest ? 100 : 5,
   standardHeaders: 'draft-8',
   legacyHeaders: false,
   message: { error: 'Muitas tentativas de cadastro. Tente novamente mais tarde.' },
@@ -10,7 +11,7 @@ export const signupLimiter = rateLimit({
 
 export const loginLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
-  limit: 5,
+  limit: isTest ? 100 : 5,
   standardHeaders: 'draft-8',
   legacyHeaders: false,
   message: { error: 'Muitas tentativas de login. Tente novamente mais tarde.' },
