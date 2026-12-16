@@ -100,6 +100,9 @@ export default function SignUp() {
           ...(fields.email && { email: fields.email[0] }),
           ...(fields.password && { password: fields.password[0] }),
         }))
+      } else if(axios.isAxiosError(err) && err.response?.status === 429){
+        setGeneralError(err.response.data.error)
+
       } else {
         setGeneralError('Não foi possível concluir o cadastro')
       }
