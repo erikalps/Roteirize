@@ -6,10 +6,11 @@ import { validate } from '../middlewares/validate';
 import { loginSchema } from '../schemas/authSchema';
 import { authenticate } from '../middlewares/authenticate';
 import { env } from '../config/env';
+import { loginLimiter } from '../middlewares/rateLimit';
 
 const router = Router();
 
-router.post('/login', validate(loginSchema), async (req, res) => {
+router.post('/login', loginLimiter, validate(loginSchema),  async (req, res) => {
   const { email, password } = req.body;
 
   try {
