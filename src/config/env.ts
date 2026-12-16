@@ -25,6 +25,7 @@ const envSchema = z.object({
     .url({ error: 'CORS_ORIGIN deve ser uma URL válida' })
     .transform((v) => v.replace(/\/$/, '')),
   PORT: z.coerce.number().default(3001),
+  TRUST_PROXY: z.coerce.number().int().min(0).default(0),
 });
 
 const result = envSchema.safeParse(process.env);
