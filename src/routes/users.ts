@@ -2,7 +2,7 @@ import { Router, Request, Response } from 'express';
 import bcrypt from 'bcrypt';
 import { db } from '../config/db';
 import { validate } from '../middlewares/validate';
-import { createUserSchema, updateUserSchema,  updatePasswordSchema} from '../schemas/userSchema';
+import { createUserSchema, updateUserSchema, updatePasswordSchema } from '../schemas/userSchema';
 import { isUniqueViolation } from '../utils/db-errors';
 import { authenticate } from '../middlewares/authenticate';
 import { signupLimiter } from '../middlewares/rateLimit';
@@ -39,6 +39,7 @@ router.post(
         return res.status(409).json({ error: 'Este email já está cadastrado' });
       }
 
+      console.error('Erro ao criar usuário:', error);
       return res.status(500).json({ error: 'Erro interno do servidor' });
     }
   }
@@ -87,18 +88,18 @@ router.patch('/me', authenticate, validate(updateUserSchema),
 )
 
 router.patch('/me/password', authenticate, validate(updatePasswordSchema),
-  async(req:Request, res:Response)=>{
+  async (req: Request, res: Response) => {
 
-    const{current_password, new_password} = req.body;
+    const { current_password, new_password } = req.body;
 
     try {
       const result = await db.query(
-          'SELECT password_hash from users WHERE id = $1',
-          [req.userId]
+        'SELECT password_hash from users WHERE id = $1',
+        [req.userId]
       )
 
-      if(result.rows.length === 0){
-        return res.status(401).json({error:'Usuário não encontrado'})
+      if (result.rows.length === 0) {
+        return res.status(401).json({ error: 'Usuário não encontrado' })
       }
 
       const isPasswordValid = await bcrypt.compare(
@@ -106,10 +107,10 @@ router.patch('/me/password', authenticate, validate(updatePasswordSchema),
         result.rows[0].password_hash
       )
 
-      if(!isPasswordValid){
+      if (!isPasswordValid) {
         return res.status(400).json({
           error: 'Dados inválidos',
-          fields:{current_password:['senha atual incorreta']}
+          fields: { current_password: ['senha atual incorreta'] }
         })
       }
 
@@ -123,9 +124,9 @@ router.patch('/me/password', authenticate, validate(updatePasswordSchema),
       return res.status(204).send();
 
 
-    } catch (error:unknown) {
+    } catch (error: unknown) {
       console.error('Erro ao atualizar senha:', error);
-      return res.status(500).json({error:'Erro interno do servidor'})
+      return res.status(500).json({ error: 'Erro interno do servidor' })
     }
   }
 
