@@ -2,7 +2,7 @@ import { useState } from 'react'
 import axios from 'axios'
 import api from '../services/api'
 import { Link, useNavigate } from 'react-router'
-import { isValidEmail, hasPasswordNumber, MIN_PASSWORD_LENGTH } from '../utils/validation'
+import { isValidEmail, hasPasswordNumber, MIN_PASSWORD_LENGTH, NAME_MAX_LENGTH } from '../utils/validation'
 import { useAuth } from '../features/auth/AuthContext'
 import { Navigate } from 'react-router'
 import './auth.css'
@@ -40,6 +40,10 @@ export default function SignUp() {
 
     if (!name) {
       newErrors.name = 'Nome é obrigatório'
+      valid = false
+
+    } else if (name.length > NAME_MAX_LENGTH) {
+      newErrors.name = `Nome deve ter no máximo ${NAME_MAX_LENGTH} caracteres`
       valid = false
     }
 
@@ -100,7 +104,7 @@ export default function SignUp() {
           ...(fields.email && { email: fields.email[0] }),
           ...(fields.password && { password: fields.password[0] }),
         }))
-      } else if(axios.isAxiosError(err) && err.response?.status === 429){
+      } else if (axios.isAxiosError(err) && err.response?.status === 429) {
         setGeneralError(err.response.data.error)
 
       } else {
@@ -131,6 +135,7 @@ export default function SignUp() {
 
             <div className='input-container'>
               <input
+                maxLength={NAME_MAX_LENGTH}
                 placeholder="Nome"
                 aria-label="Nome"
                 value={name}

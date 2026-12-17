@@ -1,0 +1,13 @@
+@baseUrl = http://localhost:3001
+
+### Rota inexistente 404
+GET {{baseUrl}}/naoexiste
+
+### Método sem rota
+DELETE {{baseUrl}}/health
+
+### JSON malformado 400
+POST {{baseUrl}}/users
+Content-Type: application/json
+
+{ "name": "Ana",

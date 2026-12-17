@@ -1,7 +1,8 @@
 import { z } from 'zod';
 
 export const createUserSchema = z.object({
-  name: z.string().min(2, { error: 'Nome deve ter no mínimo 2 caracteres' }),
+  name: z.string().min(2, { error: 'Nome deve ter no mínimo 2 caracteres' })
+  .max(50, {error:'Nome deve ter no máximo 50 caracteres'}),
   email: z
     .email({ error: 'Email inválido' })
     .transform((val) => val.toLowerCase().trim()),

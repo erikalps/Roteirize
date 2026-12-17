@@ -15,6 +15,10 @@ export const TRIP_TITLE_MIN_LENGTH = 2
 export const TRIP_TITLE_MAX_LENGTH = 120
 export const TRIP_DESTINATION_MIN_LENGTH = 2
 export const TRIP_DESTINATION_MAX_LENGTH = 300
+export const NAME_MAX_LENGTH = 50
+
+
+
 
 export function isValidDateRange(startDate: string, endDate: string): boolean {
     return endDate >= startDate
@@ -65,6 +69,7 @@ export function validateTrip(data: {
     if (data.startDate && data.endDate && !isValidDateRange(data.startDate, data.endDate)) {
         errors.endDate = 'Data de fim não pode ser anterior à data de início'
     }
+
 
     return errors
 }
