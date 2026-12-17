@@ -1,5 +1,5 @@
 import 'dotenv/config';
-import express from 'express';
+import express, { type ErrorRequestHandler } from 'express';
 import cors from 'cors';
 import { db } from './config/db';
 import usersRouter from './routes/users';
@@ -38,6 +38,20 @@ app.get('/health', async (_req, res) => {
   }
 });
 
+app.use((_req, res) => {
+  res.status(404).json({ error: 'Rota não encontrada' });
+});
 
+const errorHandler: ErrorRequestHandler = (err, req, res, next) => {
+  if (err.type === 'entity.parse.failed') {
+    res.status(400).json({ error: 'JSON inválido no corpo da requisição' })
+    return
+  }
+
+  console.error('Erro não tratado:', err);
+  res.status(500).json({ error: 'Erro interno do servidor' });
+};
+
+app.use(errorHandler);
 
 export default app;

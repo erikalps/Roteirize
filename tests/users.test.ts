@@ -75,6 +75,17 @@ describe('POST /users', () => {
         expect(resposta.body.fields.password).toContain('Senha muito longa');
     });
 
+    it('retornqa 400 com fields.name quando o nome passa de 50 caracteres', async ()=>{
+        const resposta = await request(app).post('/users').send({
+            name:'a'.repeat(51),
+            email:'a.teste@gmaoil.com',
+            password:'a123456@'
+        });
+
+        expect(resposta.status).toBe(400)
+        expect(resposta.body.fields.name).toContain('Nome deve ter no máximo 50 caracteres')
+    })
+
 
 });
 
