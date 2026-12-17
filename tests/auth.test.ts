@@ -59,6 +59,34 @@ describe('POST/auth/login', () => {
     })
 
 
+    it('leva tempo parecido com email existente e inexistente', async () => {
+        const cadastro = await request(app).post('/users').send({
+            name: 'Bia',
+            email: 'bia@teste.com',
+            password: 'senha1234',
+        });
+     
+        const medir = async (email: string) => {
+            const tempos: number[] = [];
+            for (let i = 0; i < 5; i++) {
+                const inicio = performance.now();
+                const r = await request(app).post('/auth/login').send({ email, password: 'errada123' });
+                
+                tempos.push(performance.now() - inicio);
+            }
+
+            tempos.sort((a, b) => a - b);
+            return tempos[2]; // mediana
+        };
+
+
+        const existente = await medir('bia@teste.com');
+        const inexistente = await medir('naoexiste@teste.com');
+
+        expect(existente / inexistente).toBeLessThan(3);
+    })
+
+
 
 });
 
@@ -85,32 +113,32 @@ describe('GET /auth/me', () => {
     });
 
 
-    it('retorna 401 1quando não há header de autorização', async()=>{
+    it('retorna 401 1quando não há header de autorização', async () => {
         const resposta = await request(app).get('/auth/me');
-        
+
         expect(resposta.status).toBe(401);
 
     });
 
-    it('retorna 401 quando o token é malformado', async()=>{
+    it('retorna 401 quando o token é malformado', async () => {
         const resposta = await request(app).get('/auth/me')
-        .set('Authorization', 'Bearer token-invalido')
+            .set('Authorization', 'Bearer token-invalido')
 
         expect(resposta.status).toBe(401);
     })
 
 
-    it('retorna 401 quando o token está expirado', async()=>{
+    it('retorna 401 quando o token está expirado', async () => {
         const tokenExpirado = jwt.sign(
-            {userId: 'qualquer-id'},
+            { userId: 'qualquer-id' },
             process.env.JWT_SECRET as string,
-            {expiresIn: '-1h'}
+            { expiresIn: '-1h' }
         );
 
 
         const resposta = await request(app)
-        .get('/auth/me') 
-         .set('Authorization', `Bearer ${tokenExpirado}`);
+            .get('/auth/me')
+            .set('Authorization', `Bearer ${tokenExpirado}`);
 
 
         expect(resposta.status).toBe(401);

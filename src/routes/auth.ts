@@ -7,10 +7,13 @@ import { loginSchema } from '../schemas/authSchema';
 import { authenticate } from '../middlewares/authenticate';
 import { env } from '../config/env';
 import { loginLimiter } from '../middlewares/rateLimit';
+import { BCRYPT_COST } from '../config/bcrypt';
+
+const DUMMY_HASH = bcrypt.hashSync('hash-descartavel-tempo-constante', BCRYPT_COST);
 
 const router = Router();
 
-router.post('/login', loginLimiter, validate(loginSchema),  async (req, res) => {
+router.post('/login', loginLimiter, validate(loginSchema), async (req, res) => {
   const { email, password } = req.body;
 
   try {
@@ -19,14 +22,12 @@ router.post('/login', loginLimiter, validate(loginSchema),  async (req, res) => 
       [email]
     );
 
-    if (result.rows.length === 0) {
-      return res.status(401).json({ error: 'Credenciais inválidas' });
-    }
-
     const user = result.rows[0];
-    const isPasswordValid = await bcrypt.compare(password, user.password_hash);
 
-    if (!isPasswordValid) {
+    const hashToCompare = user ? user.password_hash : DUMMY_HASH;
+    const isPasswordValid = await bcrypt.compare(password, hashToCompare);
+
+    if (!user || !isPasswordValid) {
       return res.status(401).json({ error: 'Credenciais inválidas' });
     }
 

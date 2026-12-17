@@ -6,17 +6,18 @@ import { createUserSchema, updateUserSchema,  updatePasswordSchema} from '../sch
 import { isUniqueViolation } from '../utils/db-errors';
 import { authenticate } from '../middlewares/authenticate';
 import { signupLimiter } from '../middlewares/rateLimit';
+import { BCRYPT_COST } from '../config/bcrypt';
 
 const router = Router();
 
 router.post(
   '/',
-  validate(createUserSchema), signupLimiter,
+  signupLimiter, validate(createUserSchema),
   async (req: Request, res: Response) => {
     const { name, email, password } = req.body;
 
     try {
-      const passwordHash = await bcrypt.hash(password, 10);
+      const passwordHash = await bcrypt.hash(password, BCRYPT_COST);
 
       const result = await db.query(
         `INSERT INTO users (name, email, password_hash)
@@ -112,7 +113,7 @@ router.patch('/me/password', authenticate, validate(updatePasswordSchema),
         })
       }
 
-      const newPasswordHash = await bcrypt.hash(new_password, 10);
+      const newPasswordHash = await bcrypt.hash(new_password, BCRYPT_COST);
 
       await db.query(
         'UPDATE users SET password_hash = $1 WHERE id = $2',
