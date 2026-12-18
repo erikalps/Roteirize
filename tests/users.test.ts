@@ -1,7 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import request from 'supertest';
 import app from '../src/app';
-import { email } from 'zod';
 import { criarUsuarioEObterToken } from './helpers';
 
 
@@ -20,7 +19,7 @@ describe('POST /users', () => {
 
     })
 
-    it('normaliza email para maiusculo', async () => {
+    it('normaliza email para minúsculo', async () => {
         const resposta = await request(app).post('/users').send({
             name: 'Bruno',
             email: 'BRUNO@TESTE.COM',
@@ -57,8 +56,8 @@ describe('POST /users', () => {
 
 
         expect(resposta.status).toBe(400);
-        expect(resposta.body).toHaveProperty('error'),
-            expect(resposta.body.fields).toHaveProperty('name');
+        expect(resposta.body).toHaveProperty('error');
+        expect(resposta.body.fields).toHaveProperty('name');
         expect(resposta.body.fields).toHaveProperty('email');
         expect(resposta.body.fields).toHaveProperty('password');
 
@@ -75,7 +74,7 @@ describe('POST /users', () => {
         expect(resposta.body.fields.password).toContain('Senha muito longa');
     });
 
-    it('retornqa 400 com fields.name quando o nome passa de 50 caracteres', async ()=>{
+    it('retorna 400 com fields.name quando o nome passa de 50 caracteres', async ()=>{
         const resposta = await request(app).post('/users').send({
             name:'a'.repeat(51),
             email:'a.teste@gmaoil.com',

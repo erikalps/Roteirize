@@ -2,9 +2,9 @@ import { describe, it, expect } from 'vitest';
 import request from 'supertest';
 import jwt from 'jsonwebtoken';
 import app from '../src/app';
-import { email } from 'zod';
 
-describe('POST/auth/login', () => {
+
+describe('POST /auth/login', () => {
     it('retorna 200 e um token válido com credenciais corretas', async () => {
         await request(app).post('/users').send({
             name: 'Ana',
@@ -60,18 +60,18 @@ describe('POST/auth/login', () => {
 
 
     it('leva tempo parecido com email existente e inexistente', async () => {
-        const cadastro = await request(app).post('/users').send({
+        await request(app).post('/users').send({
             name: 'Bia',
             email: 'bia@teste.com',
             password: 'senha1234',
         });
-     
+
         const medir = async (email: string) => {
             const tempos: number[] = [];
             for (let i = 0; i < 5; i++) {
                 const inicio = performance.now();
-                const r = await request(app).post('/auth/login').send({ email, password: 'errada123' });
-                
+                await request(app).post('/auth/login').send({ email, password: 'errada123' });
+
                 tempos.push(performance.now() - inicio);
             }
 
@@ -113,7 +113,7 @@ describe('GET /auth/me', () => {
     });
 
 
-    it('retorna 401 1quando não há header de autorização', async () => {
+    it('retorna 401 quando não há header de autorização', async () => {
         const resposta = await request(app).get('/auth/me');
 
         expect(resposta.status).toBe(401);
