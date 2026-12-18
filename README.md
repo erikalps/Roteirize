@@ -25,39 +25,41 @@ Depois do login, o dashboard lista as viagens do usuário e permite criar novas 
 Cada viagem tem uma página própria, com edição e exclusão.
 
 ![Edição de uma viagem](docs/img/viagem.gif)
+# Roteirize
+
+Aplicação web para organizar viagens — ainda em evolução, mas já com autenticação, gerenciamento de perfil e CRUD completo de viagens. Cada pessoa vê e gerencia apenas os próprios roteiros.
 
 ## O que já funciona
 
 - Cadastro e login com JWT, com rotas protegidas no front-end
-- Criação, listagem, edição e exclusão de viagens, cada usuário vendo só as próprias
-- Perfil do usuário com alteração de nome e email e troca de senha
-- Testes automatizados no back-end e no front-end, rodando no CI a cada push
+- Criação, listagem, edição e exclusão de viagens (com isolamento por usuário)
+- Perfil com alteração de nome, e-mail e troca de senha
+- Testes automatizados no back-end e no front-end rodando no CI a cada push
 - Deploy contínuo em produção (Vercel · Render · Neon)
 
-## Destaques técnicos
+## Decisões técnicas
 
-- **SQL puro, sem ORM.** Todas as queries usam o driver `pg` com parâmetros (`$1`, `$2`). O schema evolui por migrations versionadas com `node-pg-migrate`, cada uma com `up` e `down`.
-- **Validação em um lugar só.** Os schemas Zod definem as regras de cada rota, e o schema de troca de senha reaproveita a regra do cadastro em vez de copiá-la. Erros de validação seguem um contrato único, `{ error, fields }`, que o front usa para mostrar cada mensagem embaixo do campo certo.
-- **Segurança de conta.** Senhas guardadas com bcrypt, com limite de 72 bytes validado no schema (o bcrypt ignora o que passa disso). A troca de senha exige a senha atual, e as rotas `/me` identificam o usuário pelo token, nunca por um id na URL.
-- **Isolamento de dados.** Toda query de viagem filtra pelo dono, então um usuário não consegue ler, editar ou excluir a viagem de outro. Os testes cobrem esse caso.
-- **Testes de integração com banco real.** Vitest + Supertest contra um PostgreSQL separado. O setup recusa rodar em qualquer banco cujo nome não termine em `_test`, e cada teste começa com as tabelas vazias. No front, Testing Library com a API simulada.
-- **Acessibilidade.** Todo campo tem nome acessível (`label` ou `aria-label`). No perfil, a confirmação de sucesso é anunciada por leitor de tela (`role="status"`) e os erros gerais usam `role="alert"`.
+- **SQL puro, sem ORM:** todas as consultas usam o driver `pg` com parâmetros (`$1`, `$2`). O schema evolui por migrations versionadas com `node-pg-migrate`, cada uma com `up` e `down`.
+- **Validação centralizada:** schemas Zod definem as regras de cada rota, e a troca de senha reaproveita a base do cadastro em vez de duplicar lógica. Erros seguem o formato `{ error, fields }`, permitindo exibir cada mensagem direto no campo correspondente.
+- **Segurança de conta:** senhas são salvas com `bcrypt` e limite de 72 bytes validado no schema (já que o algoritmo ignora o que excede isso). Trocar a senha exige a senha atual, e as rotas `/me` sempre resolvem o usuário pelo token — nunca por ID na URL.
+- **Isolamento de dados:** toda consulta de viagem filtra pelo dono, impedindo leitura, edição ou exclusão cruzada. Os testes cobrem esse cenário.
+- **Testes de integração com banco real:** Vitest + Supertest contra um PostgreSQL separado. O setup bloqueia qualquer banco cujo nome não termine em `_test` e limpa as tabelas antes de cada teste. No front-end, Testing Library roda com a API simulada.
+- **Acessibilidade:** campos têm rótulos acessíveis (`label` ou `aria-label`), confirmações no perfil usam `role="status"` para leitores de tela e erros gerais usam `role="alert"`.
 
 ## Onde cada parte roda
 
 | Parte | Serviço |
-| --- | --- |
+| :--- | :--- |
 | Front-end | Vercel |
 | API | Render |
 | Banco de dados | Neon (PostgreSQL) |
 
-Cada push na `main` dispara um deploy novo nos dois serviços.
+Cada push na `main` dispara um novo deploy no front-end e na API.
 
 ## Stack
 
-**Back-end:** Node.js 20+ · TypeScript · Express 5 · PostgreSQL 16 · JWT · bcrypt · Zod v4 · Vitest · Supertest
-
-**Front-end:** React 19 · Vite · TypeScript · Axios · React Router 7 · Vitest · Testing Library
+- **Back-end:** Node.js 20+ · TypeScript · Express 5 · PostgreSQL 16 · JWT · bcrypt · Zod v4 · Vitest · Supertest
+- **Front-end:** React 19 · Vite · TypeScript · Axios · React Router 7 · Vitest · Testing Library
 
 ## Pré-requisitos
 
@@ -66,137 +68,109 @@ Cada push na `main` dispara um deploy novo nos dois serviços.
 
 ## Como rodar
 
-Clonar o repositório:
+1. Clone o repositório:
+   ```bash
+   git clone [https://github.com/erikalps/Roteirize.git](https://github.com/erikalps/Roteirize.git)
+   cd Roteirize
+   ```
+2. Suba o banco de dados:
+   ```bash
+   docker compose up -d
+   ```
+3. Configure as variáveis de ambiente do back-end:
+   ```bash
+   cp .env.example .env
+   ```
+4. Instale as dependências e aplique as migrations:
+   ```bash
+   npm install
+   npm run migrate:up
+   ```
+5. Inicie o back-end:
+   ```bash
+   npm run dev
+   ```
+6. Em outro terminal, configure e suba o front-end:
+   ```bash
+   cd web
+   cp .env.example .env
+   npm install
+   npm run dev
+   ```
 
-```bash
-git clone https://github.com/erikalps/Roteirize.git
-cd Roteirize
-```
-
-Subir o banco de dados:
-
-```bash
-docker compose up -d
-```
-
-Configurar variáveis de ambiente:
-
-```bash
-cp .env.example .env
-```
-
-Instalar dependências:
-
-```bash
-npm install
-```
-
-Criar o schema do banco:
-
-```bash
-npm run migrate:up
-```
-
-Rodar o back-end:
-
-```bash
-npm run dev
-```
-
-Configurar variáveis de ambiente do front-end:
-
-```bash
-cd web
-cp .env.example .env
-```
-
-Instalar dependências e rodar o front-end:
-
-```bash
-npm install
-npm run dev
-```
-
-Back-end em `http://localhost:3001`, front-end em `http://localhost:5173`.
+A API fica em `http://localhost:3001` e o front-end em `http://localhost:5173`.
 
 ## Como rodar os testes
 
 ### Back-end
 
-Os testes usam um banco separado (`roteirize_test`) para não afetar os dados de desenvolvimento. O `tests/setup.ts` recusa rodar em qualquer banco cujo nome não termine em `_test`.
+Os testes usam um banco isolado (`roteirize_test`) para não sujar o ambiente de desenvolvimento. O `tests/setup.ts` recusa execução em qualquer banco cujo nome não termine em `_test`.
 
-Com o Docker rodando, crie o banco de teste:
-
-```bash
-docker compose exec postgres psql -U postgres -c "CREATE DATABASE roteirize_test;"
-```
-
-Crie o arquivo `.env.test` na raiz, apontando para esse banco:
-
-```bash
-DATABASE_URL=postgresql://postgres:postgres@localhost:5433/roteirize_test
-JWT_SECRET=qualquer-valor-para-testes
-CORS_ORIGIN=http://localhost:5173
-```
-
-Aplique as migrations no banco de teste:
-
-```bash
-DATABASE_URL=postgresql://postgres:postgres@localhost:5433/roteirize_test npm run migrate:up
-```
-
-Rodar os testes:
-
-```bash
-npm test              # roda uma vez
-npm run test:watch    # reexecuta a cada alteração
-npm run test:coverage # gera relatório de cobertura
-```
+1. Com o Docker ativo, crie o banco de teste:
+   ```bash
+   docker compose exec postgres psql -U postgres -c "CREATE DATABASE roteirize_test;"
+   ```
+2. Crie `.env.test` na raiz do projeto:
+   ```env
+   DATABASE_URL=postgresql://postgres:postgres@localhost:5433/roteirize_test
+   JWT_SECRET=qualquer-valor-para-testes
+   CORS_ORIGIN=http://localhost:5173
+   ```
+3. Rode as migrations no banco de teste:
+   ```bash
+   DATABASE_URL=postgresql://postgres:postgres@localhost:5433/roteirize_test npm run migrate:up
+   ```
+4. Execute a suíte:
+   ```bash
+   npm test              # execução única
+   npm run test:watch    # reexecuta ao salvar
+   npm run test:coverage # relatório de cobertura
+   ```
 
 ### Front-end
 
-Os testes do front não precisam de banco nem de back-end, porque a API é simulada:
+Não depende de banco nem de API rodando (a camada HTTP é simulada):
 
 ```bash
 cd web
 npm test
 ```
 
-## Endpoints disponíveis
+## Endpoints
 
-| Método | Rota | Autenticação | Descrição |
-| ------ | ---- | ------------ | --------- |
-| GET | `/health` | Não | Verifica servidor e conexão com o banco |
-| POST | `/users` | Não | Cadastro de usuário |
-| PATCH | `/users/me` | Sim | Altera nome e/ou email do usuário logado |
-| PATCH | `/users/me/password` | Sim | Troca a senha (exige a senha atual) |
-| POST | `/auth/login` | Não | Login (retorna JWT) |
-| GET | `/auth/me` | Sim | Dados do usuário autenticado |
-| POST | `/trips` | Sim | Cria uma viagem |
-| GET | `/trips` | Sim | Lista as viagens do usuário |
-| GET | `/trips/:id` | Sim | Detalhes de uma viagem |
-| PATCH | `/trips/:id` | Sim | Edita uma viagem |
-| DELETE | `/trips/:id` | Sim | Exclui uma viagem |
+| Método | Rota | Auth | Descrição |
+| :--- | :--- | :---: | :--- |
+| `GET` | `/health` | Não | Verifica servidor e conexão com o banco |
+| `POST` | `/users` | Não | Cadastro de usuário |
+| `PATCH` | `/users/me` | Sim | Atualiza nome e/ou e-mail do usuário autenticado |
+| `PATCH` | `/users/me/password` | Sim | Altera a senha (exige a senha atual) |
+| `POST` | `/auth/login` | Não | Autentica e retorna JWT |
+| `GET` | `/auth/me` | Sim | Retorna dados do usuário autenticado |
+| `POST` | `/trips` | Sim | Cria uma viagem |
+| `GET` | `/trips` | Sim | Lista as viagens do usuário |
+| `GET` | `/trips/:id` | Sim | Detalhes de uma viagem |
+| `PATCH` | `/trips/:id` | Sim | Atualiza uma viagem |
+| `DELETE` | `/trips/:id` | Sim | Remove uma viagem |
 
-Erros de validação respondem `400` com `{ error, fields }`, onde `fields` traz as mensagens de cada campo inválido.
+Falhas de validação retornam `400` com `{ error, fields }`, mapeando as mensagens por campo.
 
 ## Banco de dados
 
-O schema é gerenciado por migrations com [node-pg-migrate](https://github.com/salsita/node-pg-migrate). Os arquivos ficam em `migrations/`, em SQL puro, com as seções separadas pelos marcadores `-- Up Migration` e `-- Down Migration`.
+O schema é controlado por migrations em SQL puro dentro de `migrations/`, com blocos `-- Up Migration` e `-- Down Migration` gerenciados pelo `node-pg-migrate`:
 
 ```bash
-npm run migrate:up              # aplica as migrations pendentes
-npm run migrate:down            # desfaz a última migration
-npm run migrate:create nome-da-migration   # gera um novo arquivo .sql em migrations/
+npm run migrate:up                          # aplica migrations pendentes
+npm run migrate:down                        # reverte a última migration
+npm run migrate:create nome-da-migration    # cria um novo arquivo .sql
 ```
 
-O runner registra o que já foi aplicado na tabela `pgmigrations`, criada por ele no primeiro `migrate:up`. Ela é controle interno da ferramenta e não deve ser consultada nem alterada pela aplicação.
-
-Migration já aplicada nunca é editada — qualquer mudança de schema entra como uma migration nova.
+- **Tipos de data e hora:** colunas com instante usam `TIMESTAMPTZ` (nunca `TIMESTAMP`), evitando leituras ambíguas de fuso horário conforme o ambiente onde a API roda. Datas sem horário (como `start_date` e `end_date`) usam `DATE`.
+- **Tabela de controle:** o `pgmigrations` é criado na primeira execução do `migrate:up` para rastrear o que já foi aplicado — trate como estado interno da ferramenta, sem consultar ou alterar na aplicação.
+- **Imutabilidade:** migration já aplicada não se edita; qualquer ajuste vira uma nova migration.
 
 ## Estrutura do projeto
 
-```
+```text
 Roteirize/
 ├── src/
 │   ├── config/
@@ -264,7 +238,7 @@ Roteirize/
 └── README.md
 ```
 
-Os testes do front ficam ao lado do arquivo testado (`Login.test.tsx` junto de `Login.tsx`).
+Os testes do front-end ficam colocalizados ao lado do arquivo testado (ex.: `Login.test.tsx` junto de `Login.tsx`).
 
 ## Roadmap
 
