@@ -42,7 +42,7 @@ app.use((_req, res) => {
   res.status(404).json({ error: 'Rota não encontrada' });
 });
 
-const errorHandler: ErrorRequestHandler = (err, req, res, next) => {
+const errorHandler: ErrorRequestHandler = (err, req, res, _next) => {
   if (err.type === 'entity.parse.failed') {
     res.status(400).json({ error: 'JSON inválido no corpo da requisição' })
     return

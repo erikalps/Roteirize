@@ -12,7 +12,7 @@ export default tseslint.config(
   {
     files: ['src/**/*.ts'],
     rules: {
-      
+      '@typescript-eslint/no-unused-vars': ['error', { argsIgnorePattern: '^_' }],
     },
   }
 );

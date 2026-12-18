@@ -1,7 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import request from 'supertest';
 import app from '../src/app';
-import { email } from 'zod';
 import { criarUsuarioEObterToken } from './helpers';
 
 
@@ -57,8 +56,8 @@ describe('POST /users', () => {
 
 
         expect(resposta.status).toBe(400);
-        expect(resposta.body).toHaveProperty('error'),
-            expect(resposta.body.fields).toHaveProperty('name');
+        expect(resposta.body).toHaveProperty('error');
+        expect(resposta.body.fields).toHaveProperty('name');
         expect(resposta.body.fields).toHaveProperty('email');
         expect(resposta.body.fields).toHaveProperty('password');
 
