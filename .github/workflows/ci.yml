@@ -1,7 +1,7 @@
 name: CI
-
 on:
   push:
+  branches: [main]
   pull_request:
 
 jobs:
@@ -30,10 +30,12 @@ jobs:
 
     steps:
       - uses: actions/checkout@v4
-
-      - uses: actions/setup-node@v4
         with:
           node-version: '20'
+          cache: 'npm'
+          cache-dependency-path: |
+            package-lock.json
+            web/package-lock.json
 
       - name: Instalar dependências do back-end
         run: npm ci
