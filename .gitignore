@@ -2,6 +2,7 @@
 .env.test
 node_modules/
 dist/
+coverage/
 
 # Frontend
 web/node_modules
@@ -10,3 +11,4 @@ web/dist
 # Ferramentas locais
 CLAUDE.md
 .claude/
+
