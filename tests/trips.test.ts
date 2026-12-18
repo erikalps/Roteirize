@@ -93,6 +93,9 @@ describe('POST /trips', () => {
 
     })
 
+})
+
+describe('GET /trips', () => {
     it('retorna 200 quando a lista está vazia', async () => {
         const token = await criarUsuarioEObterToken('ana@teste.com');
 

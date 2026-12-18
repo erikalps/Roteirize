@@ -4,7 +4,7 @@ import jwt from 'jsonwebtoken';
 import app from '../src/app';
 
 
-describe(' POST/auth/login', () => {
+describe('POST /auth/login', () => {
     it('retorna 200 e um token válido com credenciais corretas', async () => {
         await request(app).post('/users').send({
             name: 'Ana',
