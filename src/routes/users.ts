@@ -71,7 +71,7 @@ router.patch('/me', authenticate, validate(updateUserSchema),
         id: user.id,
         name: user.name,
         email: user.email,
-        createAt: user.created_at,
+        createAt: user.createdAt,
       });
 
 
