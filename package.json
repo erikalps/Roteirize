@@ -13,7 +13,8 @@
     "test:coverage": "vitest run --coverage",
     "migrate:up": "node-pg-migrate up",
     "migrate:down": "node-pg-migrate down",
-    "migrate:create": "node-pg-migrate create -j sql"
+    "migrate:create": "node-pg-migrate create -j sql",
+    "typecheck": "tsc -p tsconfig.check.json"
   },
   "keywords": [],
   "author": "",

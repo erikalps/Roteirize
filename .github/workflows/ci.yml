@@ -43,6 +43,9 @@ jobs:
 
       - name: Lint do back-end
         run: npm run lint
+      
+      - name: Checagem de tipos do back-end
+        run: npm run typecheck
 
       - name: Build do back-end
         run: npm run build
