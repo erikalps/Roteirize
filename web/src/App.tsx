@@ -5,18 +5,29 @@ import Dashboard from './pages/Dashboard'
 import { ProtectedRoute } from './features/auth/ProtectedRoute'
 import TripDetails from './pages/TripDetails'
 import Profile from './pages/Profile'
+import AppLayout from './components/AppLayout'
+import AuthLayout from './components/AuthLayout'
+import ErrorBoundary from './components/ErrorBoundary'
 
 function App() {
   return (
-    <Routes>
-      <Route path='/dashboard'element={<ProtectedRoute><Dashboard /></ProtectedRoute>}/>
-      <Route path="/signup" element={<SignUp />} />
-      <Route path="/login" element={<Login />} />
+   <ErrorBoundary>
+       <Routes>
+      <Route element={<AuthLayout />}>
+        <Route path="/signup" element={<SignUp />} />
+        <Route path="/login" element={<Login />} />
+      </Route>
+
+      <Route element={<ProtectedRoute><AppLayout /></ProtectedRoute>}>
+        <Route path="/dashboard" element={<Dashboard />} />
+        <Route path="/viagens/:id" element={<TripDetails />} />
+        <Route path="/perfil" element={<Profile />} />
+      </Route>
+
       <Route path="/" element={<Navigate to="/login" replace />} />
       <Route path="*" element={<Navigate to="/login" replace />} />
-      <Route path='/viagens/:id' element={<ProtectedRoute><TripDetails></TripDetails></ProtectedRoute>}></Route>
-      <Route path='/perfil' element={<ProtectedRoute><Profile></Profile></ProtectedRoute>}></Route>
     </Routes>
+   </ErrorBoundary>
   )
 }
 

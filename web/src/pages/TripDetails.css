@@ -1,7 +1,7 @@
 /* Página centralizada, sem caixa */
 .details-container {
   width: min(90vw, 640px);
-  margin: 48px 0;
+  margin: 0 auto;
   display: grid;
   grid-template-columns: 1fr auto auto 1fr;
   justify-items: center;

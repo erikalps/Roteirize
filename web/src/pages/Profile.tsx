@@ -1,6 +1,5 @@
 import { useState } from "react";
 import type { SubmitEvent } from "react";
-import { Link } from "react-router";
 import axios from "axios";
 import { useAuth } from "../features/auth/AuthContext";
 import api from "../services/api";
@@ -9,7 +8,8 @@ import { isValidEmail, isValidPassword, MIN_PASSWORD_LENGTH } from "../utils/val
 const emptyPasswordErrors = { currentPassword: '', newPassword: '', confirmPassword: '' }
 
 function Profile() {
-    const { user, updateUser, logout } = useAuth()
+    
+    const { user, updateUser} = useAuth()
     const [mode, setMode] = useState<'view' | 'editProfile' | 'changePassword'>('view')
     const [successMessage, setSuccessMessage] = useState('')
 
@@ -182,8 +182,6 @@ function Profile() {
 
                     <button type="button" onClick={startEditingProfile}>Editar dados</button>
                     <button type="button" onClick={startChangingPassword}>Alterar senha</button>
-                    <Link to="/dashboard" className="submit-button">Voltar</Link>
-                    <button type="button" className="logout-button" onClick={logout}>Sair</button>
                 </div>
             )}
 
