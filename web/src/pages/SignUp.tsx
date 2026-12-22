@@ -146,6 +146,7 @@ export default function SignUp() {
 
             <div className='input-container'>
               <input
+                type="email"
                 placeholder="Email"
                 aria-label="Email"
                 value={email}

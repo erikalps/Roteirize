@@ -27,7 +27,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const navigate = useNavigate();
 
     useEffect(() => {
-        async function checkout() {
+        async function restoreSession() {
             const token = localStorage.getItem('roteirize_token')
 
 
@@ -47,9 +47,28 @@ export function AuthProvider({ children }: { children: ReactNode }) {
             }
         }
 
-        checkout();
+        restoreSession();
 
     }, []);
+
+    useEffect(() => {
+        const interceptorId = api.interceptors.response.use(
+            (response) => response,
+            (error) => {
+                const status = error.response?.status
+                const isloginRequest = error.config?.url === '/auth/login'
+
+                if (status === 401 && !isloginRequest) {
+                    localStorage.removeItem('roteirize_token')
+                    setUser(null)
+                    navigate('/login')
+                }
+
+                 return Promise.reject(error)
+            }
+        )
+         return () => api.interceptors.response.eject(interceptorId)
+    }, [navigate])
 
 
     function login(token: string, user: User) {
