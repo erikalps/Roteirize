@@ -11,7 +11,7 @@ import { validateTrip, hasErrors, emptyTripErrors } from "../utils/validation";
 
 
 function Dashboard() {
-    const { user, logout } = useAuth();
+    const { user } = useAuth();
     const [trip, setTrip] = useState<Trip[]>([]);
     const [loading, setLoading] = useState(true)
     const [generalError, setGeneralError] = useState('')
@@ -93,11 +93,9 @@ function Dashboard() {
         <div className="dashboard">
             <header className="dashboard-header">
                 <div>
-                    <span className="dashboard-brand">roteirize</span>
                     <h1>Olá, {user?.name}</h1>
                 </div>
-                <Link to="/perfil">Meu perfil</Link>
-                <button className="logout-button" onClick={logout}>Sair</button>
+              
             </header>
 
             <section className="trip-list">
