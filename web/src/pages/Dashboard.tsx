@@ -7,6 +7,7 @@ import "./Dashboard.css";
 import { formatDate } from "../utils/format";
 import type { Trip } from "../types/trip";
 import { Link } from "react-router";
+import Card from "../components/Card";
 import { validateTrip, hasErrors, emptyTripErrors } from "../utils/validation";
 
 
@@ -112,13 +113,13 @@ function Dashboard() {
 
                     <ul className="trip-cards">
                         {trip.map(trip => (
-                            <li key={trip.id} className="trip-card">
+                            <Card as="li" key={trip.id}>
                                 <Link to={`/viagens/${trip.id}`}>
                                     <strong className="trip-title">{trip.title}</strong>
                                     <span className="trip-destination">{trip.destination}</span>
                                     <span className="trip-dates">{formatDate(trip.startDate)} → {formatDate(trip.endDate)}</span>
                                 </Link>
-                            </li>
+                            </Card>
                         ))}
                     </ul>
 

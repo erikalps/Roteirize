@@ -5,6 +5,8 @@ import { Link, useNavigate } from 'react-router'
 import { isValidEmail, hasPasswordNumber, MIN_PASSWORD_LENGTH, NAME_MAX_LENGTH } from '../utils/validation'
 import { useAuth } from '../features/auth/AuthContext'
 import { Navigate } from 'react-router'
+import FormField from '../components/FormField'
+import Button from '../components/Button'
 import './auth.css'
 
 
@@ -133,53 +135,49 @@ export default function SignUp() {
             {generalError && <p className='general-error'>{generalError}</p>}
             {slowRequest && <p className='slow-warning'>O servidor está acordando. O primeiro cadastro pode levar até um minuto.</p>}
 
-            <div className='input-container'>
-              <input
-                maxLength={NAME_MAX_LENGTH}
-                placeholder="Nome"
-                aria-label="Nome"
-                value={name}
-                onChange={e => setName(e.target.value)}
-              />
-              {errors.name && <p className='field-error'>{errors.name}</p>}
-            </div>
+            <FormField
+              maxLength={NAME_MAX_LENGTH}
+              placeholder="Nome"
+              label="Nome"
+              hideLabel
+              value={name}
+              onChange={e => setName(e.target.value)}
+              error={errors.name}
+            />
 
-            <div className='input-container'>
-              <input
-                type="email"
-                placeholder="Email"
-                aria-label="Email"
-                value={email}
-                onChange={e => setEmail(e.target.value)}
-              />
-              {errors.email && <p className='field-error'>{errors.email}</p>}
-            </div>
+            <FormField
+              type="email"
+              placeholder="Email"
+              label="Email"
+              hideLabel
+              value={email}
+              onChange={e => setEmail(e.target.value)}
+              error={errors.email}
+            />
 
-            <div className='input-container'>
-              <input
-                type="password"
-                placeholder="Senha"
-                aria-label="Senha"
-                value={password}
-                onChange={e => setPassword(e.target.value)}
-              />
-              {errors.password && <p className='field-error'>{errors.password}</p>}
-            </div>
+            <FormField
+              type="password"
+              placeholder="Senha"
+              label="Senha"
+              hideLabel
+              value={password}
+              onChange={e => setPassword(e.target.value)}
+              error={errors.password}
+            />
 
-            <div className='input-container'>
-              <input
-                type="password"
-                placeholder="Confirmar senha"
-                aria-label="Confirmar senha"
-                value={confirmPassword}
-                onChange={e => setConfirmPassword(e.target.value)}
-              />
-              {errors.confirmPassword && <p className='field-error'>{errors.confirmPassword}</p>}
-            </div>
+            <FormField
+              type="password"
+              placeholder="Confirmar senha"
+              label="Confirmar senha"
+              hideLabel
+              value={confirmPassword}
+              onChange={e => setConfirmPassword(e.target.value)}
+              error={errors.confirmPassword}
+            />
 
-            <button className='submit-button' onClick={handleSubmit} disabled={!isFormValid || loading}>
-              {loading ? 'Cadastrando...' : 'Cadastrar'}
-            </button>
+            <Button onClick={handleSubmit} disabled={!isFormValid} loading={loading} loadingText="Cadastrando...">
+              Cadastrar
+            </Button>
           </>
         )}
       </div>
