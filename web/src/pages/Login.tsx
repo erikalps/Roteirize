@@ -5,6 +5,8 @@ import api from "../services/api";
 import { isValidEmail } from '../utils/validation'
 import { useAuth } from "../features/auth/AuthContext";
 import { Navigate } from "react-router";
+import FormField from "../components/FormField";
+import Button from "../components/Button";
 
 function Login() {
 
@@ -96,31 +98,29 @@ function Login() {
 
                 {generalError && <p className="general-error">{generalError}</p>}
                 {slowRequest && <p className="slow-warning">O servidor está acordando. A primeira entrada pode levar até um minuto.</p>}
-                <div className="input-container">
-                    <input
-                        type="email"
-                        placeholder="Email"
-                        aria-label="Email"
-                        value={email}
-                        onChange={e => setEmail(e.target.value)}
-                    />
-                    {errors.email && <p className="field-error">{errors.email}</p>}
-                </div>
+                <FormField
+                    type="email"
+                    placeholder="Email"
+                    label="Email"
+                    hideLabel
+                    value={email}
+                    onChange={e => setEmail(e.target.value)}
+                    error={errors.email}
+                />
 
-                <div className="input-container">
-                    <input
-                        type="password"
-                        placeholder="Senha"
-                        aria-label="Senha"
-                        value={password}
-                        onChange={e => setPassword(e.target.value)}
-                    />
-                    {errors.password && <p className="field-error">{errors.password}</p>}
-                </div>
+                <FormField
+                    type="password"
+                    placeholder="Senha"
+                    label="Senha"
+                    hideLabel
+                    value={password}
+                    onChange={e => setPassword(e.target.value)}
+                    error={errors.password}
+                />
 
-                <button className="submit-button" onClick={handleSubmit} disabled={!isFormValid || loading}>
-                    {loading ? 'Entrando...' : 'Entrar'}
-                </button>
+                <Button onClick={handleSubmit} disabled={!isFormValid} loading={loading} loadingText="Entrando...">
+                    Entrar
+                </Button>
             </div>
 
             <div className="auth-panel">
