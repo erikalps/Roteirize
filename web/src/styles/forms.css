@@ -10,6 +10,15 @@
   color: var(--text-secondary);
 }
 
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
 .input-container input {
   width: 100%;
   background: #fff;
@@ -41,6 +50,11 @@
 
 .submit-button:hover {
   transform: scale(1.03);
+}
+
+.submit-button:disabled {
+  cursor: not-allowed;
+  transform: none;
 }
 
 .field-error {
