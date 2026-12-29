@@ -1,0 +1,98 @@
+@baseUrl = http://localhost:3001
+
+# Execute os blocos de cima para baixo.
+# Os ids são encadeados pelos blocos com "# @name", sem copiar e colar.
+
+### Login do usuário principal — espera 200 com { token, user }
+# @name login
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{
+  "email": "test@test.com",
+  "password": "teste123"
+}
+
+### Login de outro usuário — espera 200 com { token, user }
+# @name outroLogin
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{
+  "email": "erika@email.com",
+  "password": "12345678a"
+}
+
+### Criar viagem — espera 201 com a viagem criada
+# @name criarViagem
+POST {{baseUrl}}/trips
+Content-Type: application/json
+Authorization: Bearer {{login.response.body.token}}
+
+{
+  "title": "Férias no Chile",
+  "destination": "Santiago",
+  "start_date": "2026-03-15",
+  "end_date": "2026-03-22"
+}
+
+### Criar atividade — espera 201, com startTime "14:00"
+# @name criarAtividade
+POST {{baseUrl}}/trips/{{criarViagem.response.body.id}}/activities
+Content-Type: application/json
+Authorization: Bearer {{login.response.body.token}}
+
+{
+  "title": "Cerro San Cristóbal",
+  "date": "2026-03-16",
+  "start_time": "14:00"
+}
+
+### Criar atividade sem horário nem notas — espera 201, com startTime e notes null
+POST {{baseUrl}}/trips/{{criarViagem.response.body.id}}/activities
+Content-Type: application/json
+Authorization: Bearer {{login.response.body.token}}
+
+{
+  "title": "Mercado Central",
+  "date": "2026-03-17"
+}
+
+### Data fora do período da viagem — espera 400 com fields.date
+POST {{baseUrl}}/trips/{{criarViagem.response.body.id}}/activities
+Content-Type: application/json
+Authorization: Bearer {{login.response.body.token}}
+
+{
+  "title": "Cerro San Cristóbal",
+  "date": "2026-03-30"
+}
+
+### Viagem de outro usuário — espera 404
+POST {{baseUrl}}/trips/{{criarViagem.response.body.id}}/activities
+Content-Type: application/json
+Authorization: Bearer {{outroLogin.response.body.token}}
+
+{
+  "title": "Cerro San Cristóbal",
+  "date": "2026-03-16"
+}
+
+### Id de viagem malformado — espera 404
+POST {{baseUrl}}/trips/banana/activities
+Content-Type: application/json
+Authorization: Bearer {{login.response.body.token}}
+
+{
+  "title": "Cerro San Cristóbal",
+  "date": "2026-03-16"
+}
+
+### Sem token — espera 401
+POST {{baseUrl}}/trips/{{criarViagem.response.body.id}}/activities
+Content-Type: application/json
+
+{
+  "title": "Cerro San Cristóbal",
+  "date": "2026-03-16"
+}

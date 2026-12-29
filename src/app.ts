@@ -7,9 +7,12 @@ import authRouter from './routes/auth';
 import { env } from './config/env';
 import tripsRouter from './routes/trips';
 import helmet from 'helmet';
+import activitiesRouter from './routes/activities';
 
 
 const app = express();
+
+
 
 app.set('trust proxy', env.TRUST_PROXY);
 
@@ -27,6 +30,7 @@ app.use(express.json());
 app.use('/users', usersRouter);
 app.use('/auth', authRouter);
 app.use('/trips', tripsRouter);
+app.use('/trips/:tripId/activities', activitiesRouter);
 
 app.get('/health', async (_req, res) => {
   try {
