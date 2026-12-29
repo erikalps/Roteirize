@@ -96,3 +96,18 @@ Content-Type: application/json
   "title": "Cerro San Cristóbal",
   "date": "2026-03-16"
 }
+
+### Listar atividades — espera 200, em ordem de data e só desta viagem
+GET {{baseUrl}}/trips/{{criarViagem.response.body.id}}/activities
+Authorization: Bearer {{login.response.body.token}}
+
+### Listar de viagem de outro usuário — espera 404
+GET {{baseUrl}}/trips/{{criarViagem.response.body.id}}/activities
+Authorization: Bearer {{outroLogin.response.body.token}}
+
+### Listar com id malformado — espera 404
+GET {{baseUrl}}/trips/banana/activities
+Authorization: Bearer {{login.response.body.token}}
+
+### Listar sem token — espera 401
+GET {{baseUrl}}/trips/{{criarViagem.response.body.id}}/activities
