@@ -111,3 +111,36 @@ Authorization: Bearer {{login.response.body.token}}
 
 ### Listar sem token — espera 401
 GET {{baseUrl}}/trips/{{criarViagem.response.body.id}}/activities
+
+
+### Criar viagem do outro usuário — espera 201
+# @name criarViagemOutro
+POST {{baseUrl}}/trips
+Content-Type: application/json
+Authorization: Bearer {{outroLogin.response.body.token}}
+
+{
+  "title": "Fim de semana",
+  "destination": "Paraty",
+  "start_date": "2026-03-15",
+  "end_date": "2026-03-22"
+}
+
+### Excluir em viagem de outro usuário — espera 404 "Viagem não encontrada"
+DELETE {{baseUrl}}/trips/{{criarViagem.response.body.id}}/activities/{{criarAtividade.response.body.id}}
+Authorization: Bearer {{outroLogin.response.body.token}}
+
+### Excluir atividade alheia usando a própria viagem — espera 404 "Atividade não encontrada"
+DELETE {{baseUrl}}/trips/{{criarViagemOutro.response.body.id}}/activities/{{criarAtividade.response.body.id}}
+Authorization: Bearer {{outroLogin.response.body.token}}
+
+### Excluir com id de atividade malformado — espera 404
+DELETE {{baseUrl}}/trips/{{criarViagem.response.body.id}}/activities/banana
+Authorization: Bearer {{login.response.body.token}}
+
+### Excluir sem token — espera 401
+DELETE {{baseUrl}}/trips/{{criarViagem.response.body.id}}/activities/{{criarAtividade.response.body.id}}
+
+### Excluir atividade — espera 204; executando de novo, 404
+DELETE {{baseUrl}}/trips/{{criarViagem.response.body.id}}/activities/{{criarAtividade.response.body.id}}
+Authorization: Bearer {{login.response.body.token}}

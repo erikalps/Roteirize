@@ -113,4 +113,39 @@ router.get('/', authenticate, async (req: Request, res: Response) => {
   }
 });
 
+router.delete('/:activityId', authenticate, async(req:Request, res:Response)=>{
+    const{tripId, activityId} = req.params;
+
+    try {
+        const tripResult = await db.query(
+            `SELECT id FROM trips WHERE id = $1 AND  user_id = $2`,
+            [tripId, req.userId]
+        );
+
+        if(tripResult.rows.length === 0){
+            return res.status(404).json({error:'Viagem não encontrada'})
+        }
+
+        const result =await db.query(
+            `DELETE FROM activities
+            WHERE trip_id = $1 AND  id = $2`,
+            [tripId,activityId]
+        )
+
+        if(result.rowCount === 0){
+            return res.status(404).json({error:'Atividade não encontrada'})
+        }
+
+        return res.status(204).send();
+
+    } catch (error) {
+        if (isInvalidTextRepresentation(error)) {
+            return res.status(404).json({ error: 'Viagem não encontrada' })
+        }
+
+        console.error('Erro ao excluir viagem', error);
+        return res.status(500).json({ error: 'Erro interno de servidor' })
+    }
+})
+
 export default router;
