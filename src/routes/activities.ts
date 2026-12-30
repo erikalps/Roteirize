@@ -2,7 +2,7 @@ import { Router, Request, Response } from 'express';
 import { db } from '../config/db';
 import { authenticate } from '../middlewares/authenticate';
 import { validate } from '../middlewares/validate';
-import { createActivitySchema } from '../schemas/activitySchema';
+import { createActivitySchema, updateActivitySchema } from '../schemas/activitySchema';
 import {
   isInvalidTextRepresentation,
   isCheckViolation,
@@ -147,5 +147,58 @@ router.delete('/:activityId', authenticate, async(req:Request, res:Response)=>{
         return res.status(500).json({ error: 'Erro interno de servidor' })
     }
 })
+
+router.patch('/:activityId', authenticate, validate(updateActivitySchema), async(req:Request, res:Response)=>{
+    const { tripId, activityId } = req.params;
+    const { title, date, start_time, notes} = req.body;
+
+    try {
+        
+        const tripResult = await db.query(  
+            `SELECT start_date, end_date FROM trips WHERE id = $1 AND user_id = $2`,
+            [tripId, req.userId] 
+        )
+        
+        if(tripResult.rows.length === 0){
+            return res.status(404).json({error: 'Viagem não encontrada'})
+        }
+        
+        const trip = tripResult.rows[0];
+
+        if (date && (date < trip.start_date || date > trip.end_date)) {
+             return res.status(400).json({
+             error: 'Dados inválidos',
+            fields: { date: ['A data deve estar dentro do período da viagem'] },
+        });
+      }
+
+
+        const updateResult = await db.query(
+            `UPDATE activities
+            SET title = COALESCE($1, title),
+             date = COALESCE($2, date),
+             start_time = CASE WHEN $3::boolean THEN $4 ELSE start_time END,
+             notes = CASE WHEN $5::boolean THEN $6 ELSE notes END,
+             updated_at = NOW()
+             WHERE id = $7 AND trip_id = $8
+             RETURNING id, trip_id, title, date, start_time, notes, created_at, updated_at`,
+            [title ?? null,date ?? null,'start_time' in req.body,start_time ?? null,'notes' in req.body,notes ?? null,activityId,tripId,]
+        );
+        
+        if(updateResult.rowCount === 0){
+            return res.status(404).json({error: 'Atividade não realizada'})
+        }
+
+        return res.status(200).json(toActivityResponse(updateResult.rows[0]))
+    } 
+    catch (error) {
+         if (isInvalidTextRepresentation(error)) {
+            return res.status(404).json({ error: 'Atividade não encontrada' })
+
+            }
+             console.error('erro ao atualizar viagem', error);
+            return res.status(500).json({ error: 'Erro interno de servidor' })
+    }
+} )
 
 export default router;

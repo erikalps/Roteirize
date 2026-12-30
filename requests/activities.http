@@ -144,3 +144,63 @@ DELETE {{baseUrl}}/trips/{{criarViagem.response.body.id}}/activities/{{criarAtiv
 ### Excluir atividade — espera 204; executando de novo, 404
 DELETE {{baseUrl}}/trips/{{criarViagem.response.body.id}}/activities/{{criarAtividade.response.body.id}}
 Authorization: Bearer {{login.response.body.token}}
+
+### Editar só o título — espera 200, mantendo startTime "14:00"
+PATCH {{baseUrl}}/trips/{{criarViagem.response.body.id}}/activities/{{criarAtividade.response.body.id}}
+Content-Type: application/json
+Authorization: Bearer {{login.response.body.token}}
+
+{
+  "title": "Cerro San Cristóbal com teleférico"
+}
+
+### Apagar o horário — espera 200, com startTime null e o título mantido
+PATCH {{baseUrl}}/trips/{{criarViagem.response.body.id}}/activities/{{criarAtividade.response.body.id}}
+Content-Type: application/json
+Authorization: Bearer {{login.response.body.token}}
+
+{
+  "start_time": null
+}
+
+### Editar com data fora do período — espera 400 com fields.date
+PATCH {{baseUrl}}/trips/{{criarViagem.response.body.id}}/activities/{{criarAtividade.response.body.id}}
+Content-Type: application/json
+Authorization: Bearer {{login.response.body.token}}
+
+{
+  "date": "2026-03-30"
+}
+
+### Editar com corpo vazio — espera 400
+PATCH {{baseUrl}}/trips/{{criarViagem.response.body.id}}/activities/{{criarAtividade.response.body.id}}
+Content-Type: application/json
+Authorization: Bearer {{login.response.body.token}}
+
+{}
+
+### Editar em viagem de outro usuário — espera 404 "Viagem não encontrada"
+PATCH {{baseUrl}}/trips/{{criarViagem.response.body.id}}/activities/{{criarAtividade.response.body.id}}
+Content-Type: application/json
+Authorization: Bearer {{outroLogin.response.body.token}}
+
+{
+  "title": "Invasão"
+}
+
+### Editar com id de atividade malformado — espera 404
+PATCH {{baseUrl}}/trips/{{criarViagem.response.body.id}}/activities/banana
+Content-Type: application/json
+Authorization: Bearer {{login.response.body.token}}
+
+{
+  "title": "Teste"
+}
+
+### Editar sem token — espera 401
+PATCH {{baseUrl}}/trips/{{criarViagem.response.body.id}}/activities/{{criarAtividade.response.body.id}}
+Content-Type: application/json
+
+{
+  "title": "Teste"
+}
