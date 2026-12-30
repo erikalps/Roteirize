@@ -1,0 +1,206 @@
+@baseUrl = http://localhost:3001
+
+# Execute os blocos de cima para baixo.
+# Os ids são encadeados pelos blocos com "# @name", sem copiar e colar.
+
+### Login do usuário principal — espera 200 com { token, user }
+# @name login
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{
+  "email": "test@test.com",
+  "password": "teste123"
+}
+
+### Login de outro usuário — espera 200 com { token, user }
+# @name outroLogin
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{
+  "email": "erika@email.com",
+  "password": "12345678a"
+}
+
+### Criar viagem — espera 201 com a viagem criada
+# @name criarViagem
+POST {{baseUrl}}/trips
+Content-Type: application/json
+Authorization: Bearer {{login.response.body.token}}
+
+{
+  "title": "Férias no Chile",
+  "destination": "Santiago",
+  "start_date": "2026-03-15",
+  "end_date": "2026-03-22"
+}
+
+### Criar atividade — espera 201, com startTime "14:00"
+# @name criarAtividade
+POST {{baseUrl}}/trips/{{criarViagem.response.body.id}}/activities
+Content-Type: application/json
+Authorization: Bearer {{login.response.body.token}}
+
+{
+  "title": "Cerro San Cristóbal",
+  "date": "2026-03-16",
+  "start_time": "14:00"
+}
+
+### Criar atividade sem horário nem notas — espera 201, com startTime e notes null
+POST {{baseUrl}}/trips/{{criarViagem.response.body.id}}/activities
+Content-Type: application/json
+Authorization: Bearer {{login.response.body.token}}
+
+{
+  "title": "Mercado Central",
+  "date": "2026-03-17"
+}
+
+### Data fora do período da viagem — espera 400 com fields.date
+POST {{baseUrl}}/trips/{{criarViagem.response.body.id}}/activities
+Content-Type: application/json
+Authorization: Bearer {{login.response.body.token}}
+
+{
+  "title": "Cerro San Cristóbal",
+  "date": "2026-03-30"
+}
+
+### Viagem de outro usuário — espera 404
+POST {{baseUrl}}/trips/{{criarViagem.response.body.id}}/activities
+Content-Type: application/json
+Authorization: Bearer {{outroLogin.response.body.token}}
+
+{
+  "title": "Cerro San Cristóbal",
+  "date": "2026-03-16"
+}
+
+### Id de viagem malformado — espera 404
+POST {{baseUrl}}/trips/banana/activities
+Content-Type: application/json
+Authorization: Bearer {{login.response.body.token}}
+
+{
+  "title": "Cerro San Cristóbal",
+  "date": "2026-03-16"
+}
+
+### Sem token — espera 401
+POST {{baseUrl}}/trips/{{criarViagem.response.body.id}}/activities
+Content-Type: application/json
+
+{
+  "title": "Cerro San Cristóbal",
+  "date": "2026-03-16"
+}
+
+### Listar atividades — espera 200, em ordem de data e só desta viagem
+GET {{baseUrl}}/trips/{{criarViagem.response.body.id}}/activities
+Authorization: Bearer {{login.response.body.token}}
+
+### Listar de viagem de outro usuário — espera 404
+GET {{baseUrl}}/trips/{{criarViagem.response.body.id}}/activities
+Authorization: Bearer {{outroLogin.response.body.token}}
+
+### Listar com id malformado — espera 404
+GET {{baseUrl}}/trips/banana/activities
+Authorization: Bearer {{login.response.body.token}}
+
+### Listar sem token — espera 401
+GET {{baseUrl}}/trips/{{criarViagem.response.body.id}}/activities
+
+
+### Criar viagem do outro usuário — espera 201
+# @name criarViagemOutro
+POST {{baseUrl}}/trips
+Content-Type: application/json
+Authorization: Bearer {{outroLogin.response.body.token}}
+
+{
+  "title": "Fim de semana",
+  "destination": "Paraty",
+  "start_date": "2026-03-15",
+  "end_date": "2026-03-22"
+}
+
+### Excluir em viagem de outro usuário — espera 404 "Viagem não encontrada"
+DELETE {{baseUrl}}/trips/{{criarViagem.response.body.id}}/activities/{{criarAtividade.response.body.id}}
+Authorization: Bearer {{outroLogin.response.body.token}}
+
+### Excluir atividade alheia usando a própria viagem — espera 404 "Atividade não encontrada"
+DELETE {{baseUrl}}/trips/{{criarViagemOutro.response.body.id}}/activities/{{criarAtividade.response.body.id}}
+Authorization: Bearer {{outroLogin.response.body.token}}
+
+### Excluir com id de atividade malformado — espera 404
+DELETE {{baseUrl}}/trips/{{criarViagem.response.body.id}}/activities/banana
+Authorization: Bearer {{login.response.body.token}}
+
+### Excluir sem token — espera 401
+DELETE {{baseUrl}}/trips/{{criarViagem.response.body.id}}/activities/{{criarAtividade.response.body.id}}
+
+### Excluir atividade — espera 204; executando de novo, 404
+DELETE {{baseUrl}}/trips/{{criarViagem.response.body.id}}/activities/{{criarAtividade.response.body.id}}
+Authorization: Bearer {{login.response.body.token}}
+
+### Editar só o título — espera 200, mantendo startTime "14:00"
+PATCH {{baseUrl}}/trips/{{criarViagem.response.body.id}}/activities/{{criarAtividade.response.body.id}}
+Content-Type: application/json
+Authorization: Bearer {{login.response.body.token}}
+
+{
+  "title": "Cerro San Cristóbal com teleférico"
+}
+
+### Apagar o horário — espera 200, com startTime null e o título mantido
+PATCH {{baseUrl}}/trips/{{criarViagem.response.body.id}}/activities/{{criarAtividade.response.body.id}}
+Content-Type: application/json
+Authorization: Bearer {{login.response.body.token}}
+
+{
+  "start_time": null
+}
+
+### Editar com data fora do período — espera 400 com fields.date
+PATCH {{baseUrl}}/trips/{{criarViagem.response.body.id}}/activities/{{criarAtividade.response.body.id}}
+Content-Type: application/json
+Authorization: Bearer {{login.response.body.token}}
+
+{
+  "date": "2026-03-30"
+}
+
+### Editar com corpo vazio — espera 400
+PATCH {{baseUrl}}/trips/{{criarViagem.response.body.id}}/activities/{{criarAtividade.response.body.id}}
+Content-Type: application/json
+Authorization: Bearer {{login.response.body.token}}
+
+{}
+
+### Editar em viagem de outro usuário — espera 404 "Viagem não encontrada"
+PATCH {{baseUrl}}/trips/{{criarViagem.response.body.id}}/activities/{{criarAtividade.response.body.id}}
+Content-Type: application/json
+Authorization: Bearer {{outroLogin.response.body.token}}
+
+{
+  "title": "Invasão"
+}
+
+### Editar com id de atividade malformado — espera 404
+PATCH {{baseUrl}}/trips/{{criarViagem.response.body.id}}/activities/banana
+Content-Type: application/json
+Authorization: Bearer {{login.response.body.token}}
+
+{
+  "title": "Teste"
+}
+
+### Editar sem token — espera 401
+PATCH {{baseUrl}}/trips/{{criarViagem.response.body.id}}/activities/{{criarAtividade.response.body.id}}
+Content-Type: application/json
+
+{
+  "title": "Teste"
+}
