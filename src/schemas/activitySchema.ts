@@ -1,10 +1,10 @@
-import {nullish, z} from 'zod'
+import { z } from 'zod';
 
 const activityFields = z.object({
     title: z
         .string()
         .min(2, {error: 'Título é obrigatório'})
-        .max(120, {error: 'Título deve ter no máximo 120 caracters'}),
+        .max(120, {error: 'Título deve ter no máximo 120 caracteres'}),
     date:z.iso.date({error:'Data inválida'}),
         start_time: z.iso
         .time({precision:-1, error:'Horário inválido'})
@@ -27,4 +27,3 @@ export const updateActivitySchema = activityFields
 
 export type CreateActivityInput = z.infer<typeof createActivitySchema>;
 export type UpdateActivityInput = z.infer<typeof updateActivitySchema>;
-

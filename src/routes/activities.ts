@@ -3,10 +3,7 @@ import { db } from '../config/db';
 import { authenticate } from '../middlewares/authenticate';
 import { validate } from '../middlewares/validate';
 import { createActivitySchema, updateActivitySchema } from '../schemas/activitySchema';
-import {
-  isInvalidTextRepresentation,
-  isCheckViolation,
-} from '../utils/db-errors';
+import { isInvalidTextRepresentation } from '../utils/db-errors';
 
 type ActivityRow = {
   id: string;
@@ -27,8 +24,8 @@ function toActivityResponse(activity: ActivityRow) {
     date: activity.date,
     startTime: activity.start_time?.slice(0, 5) ?? null,
     notes: activity.notes,
-    create_at: activity.created_at,
-    updated_at: activity.updated_at,
+    createdAt: activity.created_at,
+    updatedAt: activity.updated_at,
   };
 }
 
@@ -50,7 +47,7 @@ router.post(
       );
 
       if (tripResult.rows.length === 0) {
-        return res.status(404).json({ error: 'viagem não encontrada' });
+        return res.status(404).json({ error: 'Viagem não encontrada' });
       }
 
       const trip = tripResult.rows[0];
@@ -140,10 +137,10 @@ router.delete('/:activityId', authenticate, async(req:Request, res:Response)=>{
 
     } catch (error) {
         if (isInvalidTextRepresentation(error)) {
-            return res.status(404).json({ error: 'Viagem não encontrada' })
+            return res.status(404).json({ error: 'Atividade não encontrada' })
         }
 
-        console.error('Erro ao excluir viagem', error);
+        console.error('Erro ao excluir atividade:', error);
         return res.status(500).json({ error: 'Erro interno de servidor' })
     }
 })
@@ -186,7 +183,7 @@ router.patch('/:activityId', authenticate, validate(updateActivitySchema), async
         );
         
         if(updateResult.rowCount === 0){
-            return res.status(404).json({error: 'Atividade não realizada'})
+            return res.status(404).json({error: 'Atividade não encontrada'})
         }
 
         return res.status(200).json(toActivityResponse(updateResult.rows[0]))
@@ -196,7 +193,7 @@ router.patch('/:activityId', authenticate, validate(updateActivitySchema), async
             return res.status(404).json({ error: 'Atividade não encontrada' })
 
             }
-             console.error('erro ao atualizar viagem', error);
+             console.error('Erro ao atualizar atividade:', error);
             return res.status(500).json({ error: 'Erro interno de servidor' })
     }
 } )
